@@ -190,7 +190,6 @@
   <h1>THE HUNGER</h1>
   <p>Turno da noite &bull; Mercado do Vale Sombrio</p>
   <p>Clique para entrar no mercado</p>
-  <button id="iniciarAposTelefone" type="button" style="margin-top:12px;padding:9px 14px;color:#d8ffd8;background:#17221d;border:1px solid #87b49c;font:14px 'Courier New',monospace;cursor:pointer">Começar após voltar do porão</button>
   <button id="reiniciarProgresso" type="button" style="display:none;margin-top:12px;padding:9px 14px;color:#d8ffd8;background:#17221d;border:1px solid #87b49c;font:14px 'Courier New',monospace;cursor:pointer">Apagar progresso e começar do início</button>
 </div>
 <div id="portaAjuda" role="img" aria-label="E para interagir"></div>
@@ -12933,7 +12932,7 @@ function iniciarPartidaSalva() {
   }
 }
 overlay.addEventListener('click', iniciarPartidaSalva);
-botaoIniciarAposTelefone.addEventListener('click', evento => {
+botaoIniciarAposTelefone?.addEventListener('click', evento => {
   evento.stopPropagation();
   // Libera a tela imediatamente no clique do usuário; a preparação do ponto
   // de início abaixo não deve deixar o jogo preso no menu se algum detalhe falhar.
