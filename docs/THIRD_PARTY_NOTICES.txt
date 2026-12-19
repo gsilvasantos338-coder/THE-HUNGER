@@ -1,0 +1,137 @@
+Bridge Horror House
+Copyright (c) 2026 BridgeMind
+Source: https://github.com/bridge-mind/bridge-horror-house
+
+The basement dust-particle effect in THE HUNGER adapts code from this project.
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+Ara 3D Gen characters
+Source: https://github.com/olatunde85/3d-gen
+
+The in-game manager and staged customer/NPC GLBs were generated with Ara 3D
+Gen from MakeHuman character assets (base mesh, morph targets, skin, hair,
+clothing and related assets) released under CC0 1.0 by Data Collection AB,
+Joel Palmius and Jonas Hauquier.
+Some clothing and hair assets are CC0 MakeHuman community assets; see the
+upstream Ara 3D Gen public/assets/LICENSE.txt for the full source list.
+
+The Walk and Run clips include motion data from the CMU Graphics Lab Motion
+Capture Database (mocap.cs.cmu.edu), created with funding from NSF EIA-0196217.
+The motion data may be used in commercial and non-commercial products, but may
+not be resold directly, including in converted form.
+
+
+Backrooms
+Copyright (c) 2026 Weiming3
+Source: https://github.com/Weiming3/backrooms-game
+
+The store's procedural grayscale surface-detail maps in THE HUNGER adapt
+texture-generation techniques from this project.
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+Creeping Shadow Creature
+Model by Purple.Point.
+Source: https://sketchfab.com/3d-models/creeping-shadow-creature-free-horror-3d-model-53e77576ca0b4c5988ba2991a4bff075
+License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+The model is used as the base mesh for A Fome in THE HUNGER. The in-game
+version is rescaled, darkened, and given modified proportions and lighting.
+License: https://creativecommons.org/licenses/by/4.0/
+
+Additional visual references for A Fome (their mesh files are not bundled):
+Gaunt Horror Creature by Purple.Point:
+https://sketchfab.com/3d-models/gaunt-horror-creature-free-creepy-3d-model-22a418d047764a23b73b539686b988c6
+PSX Horror Creature by RunBun Studios:
+https://sketchfab.com/3d-models/psx-horror-creature-f2cb965d13df49f2a9c78c3358386076
+
+Zombie Bite animation
+Source: Quaternius, Universal Animation Library 2, via KinemIQ's "Strike — zombie bite".
+https://kinemiq.app/animations/strike-zombie-bite/
+License: CC0 1.0 Universal. No attribution is required.
+The clip was retargeted onto the Creeping Shadow Creature rig for A Fome.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Missing-employee newspaper photograph
+Photograph by Pexels User, “Shadow of Man in Black and White.”
+https://www.pexels.com/photo/shadow-of-man-in-black-and-white-18324109/
+Pexels License: https://www.pexels.com/license/
+The in-game image is cropped, toned, and overlaid with fictional censor bars.
+
+Checkout phone and CRT monitor
+Vintage Rotary Telephone and Old CRT Computer Monitor models by Mint.
+https://mint.gg/free-3d-models/vintage-rotary-telephone
+https://mint.gg/free-3d-models/old-crt-computer-monitor
+License: CC0 1.0 Universal. The models are scaled and positioned in-game.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Checkout card payment terminal
+Payment terminal model by kernelCAD.
+https://kernelcad.com/catalog/retail-store/payment-terminal/
+License: CC0 1.0 Universal. Used as a scaled GLB at the checkout counter.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Stockroom cardboard box
+Cardboard Box 01 model by Poly Haven.
+https://polyhaven.com/a/cardboard_box_01
+License: CC0 1.0. Used with 1K textures for all stockroom cartons.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Stockroom antique cabinet
+Gothic Cabinet 01 model by Poly Haven.
+https://polyhaven.com/a/GothicCabinet_01
+License: CC0 1.0. Used with 1K textures on the stockroom back wall.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Roberto's service pistol
+Service Pistol 3D model by tevy.
+https://tevy.dev/models/service-pistol
+Pinned GLB: https://tevy.dev/models/service-pistol/v1/lod0.glb
+License: CC0 1.0.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Intro and supermarket music
+"Gymnopedie No. 1" (intro, musica-introducao.mp3) and "Jaunty Gumption"
+(supermarket loop, musica-mercado.mp3), performed by Kevin MacLeod.
+Source: Incompetech (incompetech.com/music/royalty-free/)
+License: Creative Commons Attribution 3.0 (CC BY 3.0)
+https://creativecommons.org/licenses/by/3.0/
+
