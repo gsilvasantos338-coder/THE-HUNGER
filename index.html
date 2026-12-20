@@ -313,8 +313,8 @@ scene.add(camera);
 const ehCelularPrecoce = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window || navigator.maxTouchPoints > 0 || new URLSearchParams(location.search).has('celular');
 const renderer = new THREE.WebGLRenderer({ antialias: !ehCelularPrecoce, powerPreference: 'high-performance', preserveDrawingBuffer: new URLSearchParams(location.search).has('capturarFrutaria') });
 renderer.setSize(innerWidth, innerHeight);
-// Nitidez maior sem pesar: renderiza até 1,5× (1,25× no celular) e mantém o clima retrô nas overlays.
-renderer.setPixelRatio(Math.min(devicePixelRatio || 1, ehCelularPrecoce ? 1.25 : 1.5));
+// Nitidez maior sem pesar: renderiza até 1,5× (1,0× no celular) e mantém o clima retrô nas overlays.
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, ehCelularPrecoce ? 1.0 : 1.5));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.12;
@@ -11758,16 +11758,18 @@ function aquecerModeloCliente(fluxo) {
   return promessaAquecimento;
 }
 // Baixa e interpreta o GLB enquanto o jogador ainda está no início do turno.
-if (typeof requestIdleCallback === 'function') {
-  requestIdleCallback(() => {
-    aquecerModeloCliente('primeiro').catch(erro => console.warn('Pré-aquecimento do cliente falhou:', erro));
-    aquecerModeloCliente('aposBanheiro').catch(erro => console.warn('Pré-aquecimento da entregadora falhou:', erro));
-  }, { timeout: 1400 });
+// No celular o aquecimento espera a intro passar (30s): disputar CPU com a
+// leitura da introdução travava tudo no aparelho.
+const aquecerClientesIniciais = () => {
+  aquecerModeloCliente('primeiro').catch(erro => console.warn('Pré-aquecimento do cliente falhou:', erro));
+  aquecerModeloCliente('aposBanheiro').catch(erro => console.warn('Pré-aquecimento da entregadora falhou:', erro));
+};
+if (ehCelularPrecoce) {
+  setTimeout(aquecerClientesIniciais, 30000);
+} else if (typeof requestIdleCallback === 'function') {
+  requestIdleCallback(aquecerClientesIniciais, { timeout: 1400 });
 } else {
-  setTimeout(() => {
-    aquecerModeloCliente('primeiro').catch(erro => console.warn('Pré-aquecimento do cliente falhou:', erro));
-    aquecerModeloCliente('aposBanheiro').catch(erro => console.warn('Pré-aquecimento da entregadora falhou:', erro));
-  }, 800);
+  setTimeout(aquecerClientesIniciais, 800);
 }
 function iniciarSaidaClienteLista() {
   if (!clienteLista || clienteListaSaindo) return;
@@ -12742,14 +12744,16 @@ function iniciarIntroducaoNarrativa() {
       }
       if (pausaEntreParagrafos > 0) { pausaEntreParagrafos--; return; }
       const textoCompleto = paragrafo.dataset.textoCompleto;
-      indiceCaractere++;
+      // No celular a digitação acelera (3 letras/tick): com o thread ocupado
+      // pelo carregamento, 1 letra a cada 26ms nunca terminava a leitura.
+      indiceCaractere += ehCelular ? 3 : 1;
       paragrafo.textContent = textoCompleto.slice(0, indiceCaractere);
       if (indiceCaractere >= textoCompleto.length) {
         indiceParagrafo++;
         indiceCaractere = 0;
         pausaEntreParagrafos = 14;
       }
-    }, 26);
+    }, ehCelular ? 18 : 26);
   }
   iniciarMusicaIntroducao();
   // Lucas caminhando até o jornal (carrega durante o texto do contexto).
@@ -12759,7 +12763,9 @@ function iniciarIntroducaoNarrativa() {
   const inicioLucas = new THREE.Vector3(-4, 0, 40.8);
   const destinoLucas = new THREE.Vector3(-4, 0, 30.9);
   const cabecaDestinoLucas = new THREE.Vector3(destinoLucas.x, 1.62, destinoLucas.z);
-  prepararProtagonistaCenaFinal().then(dadosLucasIntro => {
+  // No celular a intro usa só a câmera (fallback abaixo): carregar o GLB do
+  // Lucas aqui era mais um pico de travamento durante a leitura.
+  (ehCelular ? Promise.resolve(null) : prepararProtagonistaCenaFinal()).then(dadosLucasIntro => {
     if (!introducaoAtiva || !dadosLucasIntro?.personagem) return;
     personagemIntro = dadosLucasIntro.personagem;
     mixerIntro = dadosLucasIntro.mixerLucas;
