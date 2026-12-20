@@ -311,17 +311,19 @@ function atualizarNevoaPorRegiao(dt) {
 }
 
 new Image().src = './assets/images/tela-morte-fundo.jpg';
-const camera = new THREE.PerspectiveCamera(72, innerWidth / innerHeight, 0.1, 180);
+const ehCelularPrecoce = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window || navigator.maxTouchPoints > 0 || new URLSearchParams(location.search).has('celular');
+// Aparelho fraco (pouca RAM/núcleos): modo de baixa qualidade reforçado.
+const aparelhoFraco = ehCelularPrecoce && (((navigator.deviceMemory || 8) <= 4) || ((navigator.hardwareConcurrency || 8) <= 4));
+const camera = new THREE.PerspectiveCamera(72, innerWidth / innerHeight, 0.1, aparelhoFraco ? 90 : ehCelularPrecoce ? 130 : 180);
 camera.position.set(-4, 1.65, 37);
 camera.rotation.order = 'YXZ';
 // A câmera também é nó da cena para renderizar os objetos carregados em primeira pessoa.
 scene.add(camera);
 
-const ehCelularPrecoce = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window || navigator.maxTouchPoints > 0 || new URLSearchParams(location.search).has('celular');
 const renderer = new THREE.WebGLRenderer({ antialias: !ehCelularPrecoce, powerPreference: 'high-performance', preserveDrawingBuffer: new URLSearchParams(location.search).has('capturarFrutaria') });
 renderer.setSize(innerWidth, innerHeight);
 // Nitidez maior sem pesar: renderiza até 1,5× (1,0× no celular) e mantém o clima retrô nas overlays.
-renderer.setPixelRatio(Math.min(devicePixelRatio || 1, ehCelularPrecoce ? 1.0 : 1.5));
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, aparelhoFraco ? 0.75 : ehCelularPrecoce ? 1.0 : 1.5));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.12;
@@ -13333,11 +13335,28 @@ const alturaNormalCamera = 1.65;
 let folego = 100;
 let podeCorrer = true;
 let atrasoRecuperacaoFolego = 0;
+let framesQualidade = 0;
+let ultimaAvaliacaoQualidade = performance.now();
 function loop() {
   requestAnimationFrame(loop);
   // Modo de captura da frutaria: quem manda no render é a timeline quadro a quadro.
   if (modoCapturaFrutaria) return;
   const dt = Math.min(clock.getDelta(), sustoGerenteAtivo ? 0.08 : 0.05);
+  // Resolução adaptativa no celular: FPS baixo sustentado desce o pixel
+  // ratio em degraus (até 0,5); com folga, volta a subir até o teto.
+  if (ehCelular) {
+    framesQualidade++;
+    const agoraQualidade = performance.now();
+    if (agoraQualidade - ultimaAvaliacaoQualidade >= 2500) {
+      const fpsMedido = framesQualidade / ((agoraQualidade - ultimaAvaliacaoQualidade) / 1000);
+      framesQualidade = 0;
+      ultimaAvaliacaoQualidade = agoraQualidade;
+      const tetoQualidade = aparelhoFraco ? 0.85 : 1.1;
+      const pixelRatioAtual = renderer.getPixelRatio();
+      if (fpsMedido < 24 && pixelRatioAtual > 0.5) renderer.setPixelRatio(Math.max(0.5, pixelRatioAtual - 0.15));
+      else if (fpsMedido > 50 && pixelRatioAtual < tetoQualidade) renderer.setPixelRatio(Math.min(tetoQualidade, pixelRatioAtual + 0.1));
+    }
+  }
   atualizarLuzesMarquise();
   atualizarNevoaPorRegiao(dt);
   if (exaustorRefrigerados) exaustorRefrigerados.rotation.z += dt * 7;
