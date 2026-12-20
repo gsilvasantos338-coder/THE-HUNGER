@@ -173,6 +173,8 @@
   #contextoInicial p { margin: 0 0 18px; font: clamp(17px, 2.1vw, 24px)/1.65 'Courier New', monospace; text-shadow: 0 0 16px rgba(255,255,255,.12); min-height: 3.3em; }
   #continuarContexto { margin-top: 16px; padding: 10px 16px; border: 1px solid #6c776d; color: #d8ded5; background: #111411; font: 14px 'Courier New', monospace; cursor: pointer; opacity: 0; animation: surgirContexto .8s ease 9.5s forwards; }
   #continuarContexto:hover { background: #202820; }
+  body.celular #continuarContexto { animation-delay: 1.2s; }
+  #pularIntroducao { margin-top: 10px; margin-left: 8px; padding: 10px 16px; border: 1px solid #6c776d; color: #d8ded5; background: transparent; font: 14px 'Courier New', monospace; cursor: pointer; }
   @keyframes surgirContexto { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
   #tentarNovamenteFuga { padding: 14px 38px 14px 42px; border: 1px solid rgba(210,60,40,.8); color: #ffe6c4; text-shadow: 0 0 8px rgba(255,120,60,.35); background: linear-gradient(180deg, rgba(74,12,10,.62), rgba(18,3,3,.72)); font: bold 14px 'Courier New', monospace; letter-spacing: .38em; cursor: pointer; transition: background .25s ease, box-shadow .25s ease, border-color .25s ease, color .25s ease; }
   #tentarNovamenteFuga:hover { background: linear-gradient(180deg, rgba(150,24,16,.55), rgba(60,6,6,.66)); border-color: #ff5a3c; color: #fff3e0; box-shadow: 0 0 26px rgba(200,30,20,.6); }
@@ -184,7 +186,7 @@
   #staminaFill { width: 100%; height: 100%; background: #c7d59a; transition: width 0.12s linear, background-color 0.2s; }
   #vhs { position: fixed; top: 12px; left: 16px; color: #fff; z-index: 4; font-size: 16px; text-shadow: 2px 0 #f0f, -2px 0 #0ff; pointer-events: none; }
 </style>
-  <script type="module" crossorigin src="./assets/index-CHyeZ05-.js"></script>
+  <script type="module" crossorigin src="./assets/index-O0xPy2xX.js"></script>
 </head>
 <body>
 <div id="overlay">
@@ -237,7 +239,7 @@
 <div id="fadeCinematica" aria-hidden="true"></div>
 <video id="videoFrutaria" preload="auto" playsinline></video><div id="pularVideoFrutaria">E / CLIQUE — PULAR CENA</div>
 <div id="introCinematica" aria-live="polite" aria-hidden="true"><div id="cinemaVignette"></div><div id="introLegenda"></div></div>
-<div id="contextoInicial" aria-live="polite" aria-hidden="true"><article><h2>ANTES DO PRIMEIRO TURNO</h2><p>Depois de meses desempregado, você finalmente conseguiu um trabalho noturno no Mercado do Vale Sombrio.</p><p>As dívidas se acumularam, e sua mãe conta com a sua ajuda.</p><p>Este é seu primeiro dia. Você precisa fazer o turno dar certo e manter esse emprego.</p><p>Ao chegar, algo caído perto da entrada chama sua atenção.</p><button id="continuarContexto" type="button">E — continuar</button></article></div>
+<div id="contextoInicial" aria-live="polite" aria-hidden="true"><article><h2>ANTES DO PRIMEIRO TURNO</h2><p>Depois de meses desempregado, você finalmente conseguiu um trabalho noturno no Mercado do Vale Sombrio.</p><p>As dívidas se acumularam, e sua mãe conta com a sua ajuda.</p><p>Este é seu primeiro dia. Você precisa fazer o turno dar certo e manter esse emprego.</p><p>Ao chegar, algo caído perto da entrada chama sua atenção.</p><button id="continuarContexto" type="button">E — continuar</button><button id="pularIntroducao" type="button">PULAR INTRODUÇÃO »</button></article></div>
 <div id="cross"></div>
 <div id="scan"></div>
 <div id="vignette"></div>
