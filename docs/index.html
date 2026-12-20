@@ -134,7 +134,7 @@
   #fimJogoHistoria p { margin: 0 auto 15px; max-width: 620px; font: 15px/1.65 'Courier New', monospace; color: #b9b4a8; }
   /* Controles de celular (só aparecem em tela de toque / ?celular=1) */
   #controlesCelular { display: none; }
-  body.celular #controlesCelular { display: block; }
+  body.celular.jogando #controlesCelular { display: block; }
   body.celular canvas { touch-action: none; }
   #joystickBase { position: fixed; left: 18px; bottom: 22px; width: 118px; height: 118px; border-radius: 50%; border: 2px solid rgba(216,208,189,.55); background: rgba(10,14,13,.38); z-index: 30; touch-action: none; }
   #joystickBotao { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; background: rgba(216,208,189,.5); border: 2px solid rgba(216,208,189,.8); }
@@ -144,7 +144,7 @@
   #botaoCelularInteragir { width: 84px; height: 84px; border-radius: 50%; font-size: 26px; }
   /* Em pé (retrato) o FPS não se joga: aviso para virar o celular. */
   #avisoPaisagem { display: none; position: fixed; inset: 0; z-index: 60; align-items: center; justify-content: center; padding: 24px; text-align: center; color: #e7e2d5; background: rgba(3,5,5,.94); font: bold 18px/1.6 'Courier New', monospace; letter-spacing: .12em; }
-  @media (orientation: portrait) { body.celular #avisoPaisagem { display: flex; } }
+  @media (orientation: portrait) { body.celular.jogando #avisoPaisagem { display: flex; } }
   /* Epílogo durante a caminhada final: uma fala por vez no rodapé, sem cobrir a cena. */
   #epilogoDuranteFinal { position: fixed; left: 50%; transform: translateX(-50%); bottom: 11%; width: min(700px, 90vw); text-align: center; z-index: 37; pointer-events: none; opacity: 0; color: #e8e2d2; font: 15px/1.7 'Courier New', monospace; text-shadow: 0 1px 6px #000, 0 0 14px rgba(0,0,0,.75); }
   #jumpscarePainel h1 { margin: 0 0 16px; color: #e13232; background: linear-gradient(180deg, #ffe9c9 0%, #ffb287 16%, #ff5a3c 36%, #da1f2a 56%, #9c0e1a 80%, #5c060d 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; font: bold clamp(42px, 9vw, 86px)/1.08 Georgia, 'Times New Roman', serif; letter-spacing: .14em; filter: drop-shadow(0 3px 0 rgba(0,0,0,.85)) drop-shadow(0 0 22px rgba(180,10,10,.55)); }
@@ -195,7 +195,7 @@
   #menuGraficos select, #menuGraficos input[type=range] { background: #17221d; color: #d8ffd8; border: 1px solid #87b49c; font: 14px 'Courier New', monospace; padding: 5px 8px; }
   #menuGraficos button { margin-top: 4px; padding: 9px 14px; color: #d8ffd8; background: #17221d; border: 1px solid #87b49c; font: 14px 'Courier New', monospace; cursor: pointer; }
 </style>
-  <script type="module" crossorigin src="./assets/index-Bqz6RiK3.js"></script>
+  <script type="module" crossorigin src="./assets/index-ZV10k99P.js"></script>
 </head>
 <body>
 <div id="overlay">
