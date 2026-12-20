@@ -188,6 +188,12 @@
   #staminaTrack { height: 7px; margin-top: 4px; border: 1px solid rgba(220,230,205,0.65); background: rgba(10,14,12,0.7); }
   #staminaFill { width: 100%; height: 100%; background: #c7d59a; transition: width 0.12s linear, background-color 0.2s; }
   #vhs { position: fixed; top: 12px; left: 16px; color: #fff; z-index: 4; font-size: 16px; text-shadow: 2px 0 #f0f, -2px 0 #0ff; pointer-events: none; }
+  /* Menu de gráficos (tela inicial/pausa) */
+  #menuGraficos { margin-top: 18px; padding: 14px 18px; border: 1px solid #87b49c; background: rgba(10,14,12,.82); color: #d8ded5; font: 14px 'Courier New', monospace; display: flex; flex-direction: column; gap: 8px; align-items: stretch; text-align: left; }
+  #menuGraficos h3 { margin: 0 0 4px; font-size: 14px; letter-spacing: .18em; color: #d8ffd8; text-align: center; }
+  #menuGraficos label { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  #menuGraficos select, #menuGraficos input[type=range] { background: #17221d; color: #d8ffd8; border: 1px solid #87b49c; font: 14px 'Courier New', monospace; padding: 5px 8px; }
+  #menuGraficos button { margin-top: 4px; padding: 9px 14px; color: #d8ffd8; background: #17221d; border: 1px solid #87b49c; font: 14px 'Courier New', monospace; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -196,6 +202,14 @@
   <p>Turno da noite &bull; Mercado do Vale Sombrio</p>
   <p>Clique para entrar no mercado</p>
   <button id="reiniciarProgresso" type="button" style="display:none;margin-top:12px;padding:9px 14px;color:#d8ffd8;background:#17221d;border:1px solid #87b49c;font:14px 'Courier New',monospace;cursor:pointer">Apagar progresso e começar do início</button>
+  <div id="menuGraficos">
+    <h3>GRÁFICOS</h3>
+    <label>Qualidade <select id="cfgQualidade"><option value="auto">Automática</option><option value="baixa">Baixa (celular fraco)</option><option value="media">Média</option><option value="alta">Alta</option></select></label>
+    <label>Resolução <select id="cfgResolucao"><option value="auto">Automática</option><option value="1">100%</option><option value="0.75">75%</option><option value="0.5">50%</option></select></label>
+    <label>Sombras <select id="cfgSombras"><option value="auto">Automático</option><option value="sim">Ligado</option><option value="nao">Desligado</option></select></label>
+    <label>Volume do fundo <input id="cfgVolumeFundo" type="range" min="0" max="100" step="5"></label>
+    <button id="cfgTelaCheia" type="button">Tela cheia</button>
+  </div>
 </div>
 <div id="portaAjuda" role="img" aria-label="E para interagir"></div>
 <aside id="objetivoHud" aria-live="polite"><strong>OBJETIVO ATUAL</strong><div id="objetivoTexto"></div></aside>
@@ -311,25 +325,36 @@ function atualizarNevoaPorRegiao(dt) {
 }
 
 new Image().src = './assets/images/tela-morte-fundo.jpg';
+const configGraficos = (() => {
+  const padrao = { qualidade: 'auto', resolucao: 'auto', sombras: 'auto', volume: 50 };
+  try { return Object.assign(padrao, JSON.parse(localStorage.getItem('the-hunger-graficos-v1') || '{}')); } catch { return padrao; }
+})();
+let volumeFundoDark = (configGraficos.volume / 100) * 0.44;
 const ehCelularPrecoce = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window || navigator.maxTouchPoints > 0 || new URLSearchParams(location.search).has('celular');
 // Aparelho fraco (pouca RAM/núcleos): modo de baixa qualidade reforçado.
 const aparelhoFraco = ehCelularPrecoce && (((navigator.deviceMemory || 8) <= 4) || ((navigator.hardwareConcurrency || 8) <= 4));
-const camera = new THREE.PerspectiveCamera(72, innerWidth / innerHeight, 0.1, aparelhoFraco ? 90 : ehCelularPrecoce ? 130 : 180);
+function qualidadeEfetiva() {
+  if (configGraficos.qualidade && configGraficos.qualidade !== 'auto') return configGraficos.qualidade;
+  return aparelhoFraco ? 'baixa' : ehCelularPrecoce ? 'media' : 'alta';
+}
+const qualidadeInicial = qualidadeEfetiva();
+const camera = new THREE.PerspectiveCamera(72, innerWidth / innerHeight, 0.1, qualidadeInicial === 'baixa' ? 80 : qualidadeInicial === 'media' ? 120 : 180);
 camera.position.set(-4, 1.65, 37);
 camera.rotation.order = 'YXZ';
 // A câmera também é nó da cena para renderizar os objetos carregados em primeira pessoa.
 scene.add(camera);
 
-const renderer = new THREE.WebGLRenderer({ antialias: !ehCelularPrecoce, powerPreference: 'high-performance', preserveDrawingBuffer: new URLSearchParams(location.search).has('capturarFrutaria') });
+const renderer = new THREE.WebGLRenderer({ antialias: qualidadeInicial === 'alta', powerPreference: 'high-performance', preserveDrawingBuffer: new URLSearchParams(location.search).has('capturarFrutaria') });
 renderer.setSize(innerWidth, innerHeight);
 // Nitidez maior sem pesar: renderiza até 1,5× (1,0× no celular) e mantém o clima retrô nas overlays.
-renderer.setPixelRatio(Math.min(devicePixelRatio || 1, aparelhoFraco ? 0.75 : ehCelularPrecoce ? 1.0 : 1.5));
+const basePixelRatioInicial = qualidadeInicial === 'baixa' ? 0.6 : qualidadeInicial === 'media' ? 0.85 : Math.min(devicePixelRatio || 1, 1.5);
+renderer.setPixelRatio(Math.max(0.4, Math.min(devicePixelRatio || 1, basePixelRatioInicial * (configGraficos.resolucao !== 'auto' ? parseFloat(configGraficos.resolucao) : 1))));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.12;
 // Celular: sombras desligadas — são o maior custo no GPU fraco (o jogo
 // continua rodando fluido; no PC as sombras seguem ligadas).
-renderer.shadowMap.enabled = !ehCelularPrecoce;
+renderer.shadowMap.enabled = configGraficos.sombras === 'sim' ? true : configGraficos.sombras === 'nao' ? false : (qualidadeInicial === 'alta' || (qualidadeInicial === 'media' && !ehCelularPrecoce));
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
 
@@ -1976,7 +2001,7 @@ function atualizarMusicaAnimada() {
   // Fundo dark: desligado durante o suspense da explosão, baixo no drama
   // (sustos, perseguição, diálogos) e normal (0,22) no resto.
   if (ganhoAmbienteDark && performance.now() >= ambienteDarkTransicaoAte) {
-    const alvoDark = (musicaSuspenseExplosaoAtiva || animacaoMusicaFinalAtiva || jogoFinalizado) ? 0.0001 : momentoDeDrama ? 0.035 : 0.22;
+    const alvoDark = (musicaSuspenseExplosaoAtiva || animacaoMusicaFinalAtiva || jogoFinalizado) ? 0.0001 : momentoDeDrama ? 0.035 : volumeFundoDark;
     ganhoAmbienteDark.gain.setTargetAtTime(alvoDark, contextoAudioAmbiente.currentTime, musicaSuspenseExplosaoAtiva ? 0.25 : 0.6);
   }
 }
@@ -1998,7 +2023,7 @@ function iniciarTrilhaAmbiente() {
       // Fundo dark contínuo (Ambient Horror Creepy Atmosphere Dark —
       // alex-morgan, Pixabay): loop baixo sob o jogo inteiro, sem ducking.
       ganhoAmbienteDark = contextoAudioAmbiente.createGain();
-      ganhoAmbienteDark.gain.value = 0.22;
+      ganhoAmbienteDark.gain.value = volumeFundoDark;
       ganhoAmbienteDark.connect(contextoAudioAmbiente.destination);
       elementoAmbienteDark = new Audio('./assets/audio/ambiente-dark-alex-morgan.mp3');
       elementoAmbienteDark.loop = true;
@@ -2029,8 +2054,8 @@ function iniciarAmbienteDark() {
     ganho.cancelScheduledValues(agora);
     ganho.setValueAtTime(0.0001, agora);
     ganho.linearRampToValueAtTime(0.0001, agora + 2.0);
-    ganho.linearRampToValueAtTime(0.3, agora + 8.0);
-    ganho.linearRampToValueAtTime(0.22, agora + 13.0);
+    ganho.linearRampToValueAtTime(volumeFundoDark * 1.36, agora + 8.0);
+    ganho.linearRampToValueAtTime(volumeFundoDark, agora + 13.0);
     ambienteDarkTransicaoAte = performance.now() + 13500;
   }
   elementoAmbienteDark.play().catch(() => {});
@@ -2048,7 +2073,27 @@ function baixarFundoDarkParaEvento(duracaoMs = 2000) {
 function restaurarFundoDarkAposEvento() {
   temporizadorRestaurarFundoDark = null;
   if (!ganhoAmbienteDark || !contextoAudioAmbiente || musicaSuspenseExplosaoAtiva || jogoFinalizado) return;
-  ganhoAmbienteDark.gain.setTargetAtTime(0.22, contextoAudioAmbiente.currentTime, 0.8);
+  ganhoAmbienteDark.gain.setTargetAtTime(volumeFundoDark, contextoAudioAmbiente.currentTime, 0.8);
+}
+function aplicarConfigGraficos() {
+  // Aplica na hora o que o menu de gráficos escolheu (salvo no aparelho).
+  volumeFundoDark = (configGraficos.volume / 100) * 0.44;
+  const q = qualidadeEfetiva();
+  const sombras = configGraficos.sombras === 'sim' ? true : configGraficos.sombras === 'nao' ? false : (q === 'alta' || (q === 'media' && !ehCelularPrecoce));
+  if (renderer.shadowMap.enabled !== sombras) {
+    renderer.shadowMap.enabled = sombras;
+    scene.traverse(objeto => {
+      if (!objeto.material) return;
+      (Array.isArray(objeto.material) ? objeto.material : [objeto.material]).forEach(material => { if (material) material.needsUpdate = true; });
+    });
+  }
+  if (configGraficos.resolucao !== 'auto') {
+    const base = q === 'baixa' ? 0.6 : q === 'media' ? 0.85 : Math.min(devicePixelRatio || 1, 1.5);
+    renderer.setPixelRatio(Math.max(0.4, Math.min(devicePixelRatio || 1, base * parseFloat(configGraficos.resolucao))));
+  }
+  if (ganhoAmbienteDark && contextoAudioAmbiente && !musicaSuspenseExplosaoAtiva && !animacaoMusicaFinalAtiva && !jogoFinalizado) {
+    ganhoAmbienteDark.gain.setTargetAtTime(volumeFundoDark, contextoAudioAmbiente.currentTime, 0.4);
+  }
 }
 function prepararAudioSustoGerente() {
   if (!contextoAudioAmbiente || bufferAudioSustoGerente) return Promise.resolve(bufferAudioSustoGerente);
@@ -2218,7 +2263,7 @@ function restaurarVolumeTrilhaAmbiente() {
   const agora = contextoAudioAmbiente.currentTime;
   ganhoTrilhaAmbiente.gain.cancelScheduledValues(agora);
   ganhoTrilhaAmbiente.gain.setTargetAtTime(0.082, agora, 0.38);
-  if (ganhoAmbienteDark && !musicaSuspenseExplosaoAtiva) ganhoAmbienteDark.gain.setTargetAtTime(0.22, agora, 0.8);
+  if (ganhoAmbienteDark && !musicaSuspenseExplosaoAtiva) ganhoAmbienteDark.gain.setTargetAtTime(volumeFundoDark, agora, 0.8);
 }
 function abaixarVolumeTrilhaDuranteSom(duracaoMs = 950) {
   if (temporizadorRestaurarTrilha) clearTimeout(temporizadorRestaurarTrilha);
@@ -12963,6 +13008,35 @@ function iniciarPartidaSalva() {
     requestAnimationFrame(iniciarSustoInicialGerente);
   }
 }
+const menuGraficosEl = document.getElementById('menuGraficos');
+if (menuGraficosEl) {
+  // Cliques no menu não iniciam o jogo (o overlay inteiro é o botão começar).
+  menuGraficosEl.addEventListener('click', evento => evento.stopPropagation());
+  const selQualidade = document.getElementById('cfgQualidade');
+  const selResolucao = document.getElementById('cfgResolucao');
+  const selSombras = document.getElementById('cfgSombras');
+  const rngVolume = document.getElementById('cfgVolumeFundo');
+  if (selQualidade) selQualidade.value = configGraficos.qualidade;
+  if (selResolucao) selResolucao.value = String(configGraficos.resolucao);
+  if (selSombras) selSombras.value = configGraficos.sombras;
+  if (rngVolume) rngVolume.value = configGraficos.volume;
+  const guardarEaplicarGraficos = () => {
+    configGraficos.qualidade = selQualidade?.value || 'auto';
+    configGraficos.resolucao = selResolucao?.value || 'auto';
+    configGraficos.sombras = selSombras?.value || 'auto';
+    configGraficos.volume = Number(rngVolume?.value ?? 50);
+    try { localStorage.setItem('the-hunger-graficos-v1', JSON.stringify(configGraficos)); } catch { /* localStorage opcional */ }
+    aplicarConfigGraficos();
+  };
+  selQualidade?.addEventListener('change', guardarEaplicarGraficos);
+  selResolucao?.addEventListener('change', guardarEaplicarGraficos);
+  selSombras?.addEventListener('change', guardarEaplicarGraficos);
+  rngVolume?.addEventListener('input', guardarEaplicarGraficos);
+  document.getElementById('cfgTelaCheia')?.addEventListener('click', () => {
+    const pedidoTelaCheia = document.documentElement.requestFullscreen?.();
+    pedidoTelaCheia?.catch(() => {});
+  });
+}
 overlay.addEventListener('click', iniciarPartidaSalva);
 botaoIniciarAposTelefone?.addEventListener('click', evento => {
   evento.stopPropagation();
@@ -13344,7 +13418,7 @@ function loop() {
   const dt = Math.min(clock.getDelta(), sustoGerenteAtivo ? 0.08 : 0.05);
   // Resolução adaptativa no celular: FPS baixo sustentado desce o pixel
   // ratio em degraus (até 0,5); com folga, volta a subir até o teto.
-  if (ehCelular) {
+  if (ehCelular && configGraficos.qualidade === 'auto' && configGraficos.resolucao === 'auto') {
     framesQualidade++;
     const agoraQualidade = performance.now();
     if (agoraQualidade - ultimaAvaliacaoQualidade >= 2500) {
