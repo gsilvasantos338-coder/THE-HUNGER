@@ -344,6 +344,15 @@ camera.rotation.order = 'YXZ';
 // A câmera também é nó da cena para renderizar os objetos carregados em primeira pessoa.
 scene.add(camera);
 
+if (!document.createElement('canvas').getContext('webgl2')) {
+  const avisoWebgl = document.getElementById('overlay');
+  if (avisoWebgl) {
+    avisoWebgl.style.display = 'flex';
+    const paragrafoWebgl = avisoWebgl.querySelector('p');
+    if (paragrafoWebgl) paragrafoWebgl.textContent = 'Este aparelho/navegador não suporta WebGL2, necessário para o jogo. Tente outro navegador atualizado (Chrome) ou outro aparelho.';
+  }
+  throw new Error('WebGL2 indisponível neste aparelho');
+}
 const renderer = new THREE.WebGLRenderer({ antialias: qualidadeInicial === 'alta', powerPreference: 'high-performance', preserveDrawingBuffer: new URLSearchParams(location.search).has('capturarFrutaria') });
 renderer.setSize(innerWidth, innerHeight);
 // Nitidez maior sem pesar: renderiza até 1,5× (1,0× no celular) e mantém o clima retrô nas overlays.
@@ -361,12 +370,18 @@ document.body.appendChild(renderer.domElement);
 // sem memória): volta ao menu com aviso em vez de congelar mudo.
 renderer.domElement.addEventListener('webglcontextlost', evento => {
   evento.preventDefault();
+  // Recuperação automática: salva o modo mais leve e recarrega sozinho —
+  // em aparelho fraco o contexto cai por memória e voltava preto para sempre.
+  try {
+    localStorage.setItem('the-hunger-graficos-v1', JSON.stringify({ qualidade: 'baixa', resolucao: '0.5', sombras: 'nao', volume: configGraficos.volume }));
+  } catch { /* localStorage opcional */ }
   const aviso = document.getElementById('overlay');
   if (aviso) {
     aviso.style.display = 'flex';
     const paragrafoAviso = aviso.querySelector('p');
-    if (paragrafoAviso) paragrafoAviso.textContent = 'O gráfico travou (falta de memória). Baixe a qualidade acima e recarregue a página.';
+    if (paragrafoAviso) paragrafoAviso.textContent = 'O gráfico travou (falta de memória). Aplicamos o modo mais leve e recarregando…';
   }
+  setTimeout(() => location.reload(), 1800);
 });
 renderer.domElement.addEventListener('webglcontextrestored', () => location.reload());
 
