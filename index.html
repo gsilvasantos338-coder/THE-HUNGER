@@ -142,6 +142,9 @@
   #botoesCelular button { min-width: 74px; padding: 12px 10px; color: #e7e2d5; background: rgba(10,14,13,.55); border: 2px solid rgba(216,208,189,.65); border-radius: 10px; font: bold 14px 'Courier New', monospace; touch-action: none; }
   #botoesCelular button.ativo { background: rgba(120,90,40,.75); }
   #botaoCelularInteragir { width: 84px; height: 84px; border-radius: 50%; font-size: 26px; }
+  /* Em pé (retrato) o FPS não se joga: aviso para virar o celular. */
+  #avisoPaisagem { display: none; position: fixed; inset: 0; z-index: 60; align-items: center; justify-content: center; padding: 24px; text-align: center; color: #e7e2d5; background: rgba(3,5,5,.94); font: bold 18px/1.6 'Courier New', monospace; letter-spacing: .12em; }
+  @media (orientation: portrait) { body.celular #avisoPaisagem { display: flex; } }
   /* Epílogo durante a caminhada final: uma fala por vez no rodapé, sem cobrir a cena. */
   #epilogoDuranteFinal { position: fixed; left: 50%; transform: translateX(-50%); bottom: 11%; width: min(700px, 90vw); text-align: center; z-index: 37; pointer-events: none; opacity: 0; color: #e8e2d2; font: 15px/1.7 'Courier New', monospace; text-shadow: 0 1px 6px #000, 0 0 14px rgba(0,0,0,.75); }
   #jumpscarePainel h1 { margin: 0 0 16px; color: #e13232; background: linear-gradient(180deg, #ffe9c9 0%, #ffb287 16%, #ff5a3c 36%, #da1f2a 56%, #9c0e1a 80%, #5c060d 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; font: bold clamp(42px, 9vw, 86px)/1.08 Georgia, 'Times New Roman', serif; letter-spacing: .14em; filter: drop-shadow(0 3px 0 rgba(0,0,0,.85)) drop-shadow(0 0 22px rgba(180,10,10,.55)); }
@@ -232,8 +235,10 @@
     <button id="botaoCelularCorrer" type="button">Correr</button>
     <button id="botaoCelularAgachar" type="button">Agachar</button>
     <button id="botaoCelularLanterna" type="button">Lanterna</button>
+    <button id="botaoCelularTelaCheia" type="button">Tela cheia</button>
   </div>
 </div>
+<div id="avisoPaisagem" aria-hidden="true"><p>VIRE O CELULAR<br>jogue na horizontal (paisagem)</p></div>
 <div id="epilogoDuranteFinal" aria-hidden="true"></div>
 <div id="fadeCinematica" aria-hidden="true"></div>
 <video id="videoFrutaria" preload="auto" playsinline></video><div id="pularVideoFrutaria">E / CLIQUE — PULAR CENA</div>
@@ -13304,6 +13309,10 @@ function instalarControlesCelular() {
   ligarBotao('botaoCelularCorrer',
     el => { keys['ShiftLeft'] = true; el.classList.add('ativo'); },
     el => { keys['ShiftLeft'] = false; el.classList.remove('ativo'); });
+  ligarBotao('botaoCelularTelaCheia', () => {
+    const pedidoTelaCheia = document.documentElement.requestFullscreen?.();
+    pedidoTelaCheia?.catch(() => {});
+  });
   ligarBotao('botaoCelularAgachar', el => {
     keys['ControlLeft'] = !keys['ControlLeft'];
     el.classList.toggle('ativo', Boolean(keys['ControlLeft']));
