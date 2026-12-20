@@ -12735,6 +12735,7 @@ function iniciarIntroducaoNarrativa() {
     let indiceParagrafo = 0;
     let indiceCaractere = 0;
     let pausaEntreParagrafos = 0;
+    let ultimoTickContexto = performance.now();
     temporizadorContexto = setInterval(() => {
       const paragrafo = paragrafosContexto[indiceParagrafo];
       if (!paragrafo) {
@@ -12742,11 +12743,15 @@ function iniciarIntroducaoNarrativa() {
         temporizadorContexto = null;
         return;
       }
+      // Avanço por tempo real (não por tick): se o thread travar num frame
+      // pesado, o próximo tick recupera as letras perdidas em vez de atrasar
+      // a leitura inteira. No celular o ritmo é ~3× mais rápido.
+      const agoraContexto = performance.now();
+      const caracteresPorTick = Math.max(ehCelular ? 3 : 1, Math.floor((agoraContexto - ultimoTickContexto) / (ehCelular ? 6 : 26)));
+      ultimoTickContexto = agoraContexto;
       if (pausaEntreParagrafos > 0) { pausaEntreParagrafos--; return; }
       const textoCompleto = paragrafo.dataset.textoCompleto;
-      // No celular a digitação acelera (3 letras/tick): com o thread ocupado
-      // pelo carregamento, 1 letra a cada 26ms nunca terminava a leitura.
-      indiceCaractere += ehCelular ? 3 : 1;
+      indiceCaractere += caracteresPorTick;
       paragrafo.textContent = textoCompleto.slice(0, indiceCaractere);
       if (indiceCaractere >= textoCompleto.length) {
         indiceParagrafo++;
@@ -13325,7 +13330,12 @@ function loop() {
     assombracaoEstacionamento.userData.olhos?.forEach((olho, indice) => olho.scale.setScalar((olho.userData.baseScale || 1) * (1 + Math.sin(t * 6 + indice) * 0.18)));
   }
   if (jogoFinalizado) { renderer.render(scene, camera); return; }
-  if (introducaoAtiva) { renderer.render(scene, camera); return; }
+  if (introducaoAtiva) {
+    // Cartão de texto opaco na tela: não renderiza a cena por trás (o frame
+    // pesado roubava o thread e a digitação da intro nunca avançava).
+    if (!document.getElementById('contextoInicial')?.classList.contains('ativo')) renderer.render(scene, camera);
+    return;
+  }
   if (jornalOverlay.classList.contains('aberto')) {
     velocidadeJogador.set(0, 0, 0);
     return;
