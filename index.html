@@ -357,6 +357,18 @@ renderer.toneMappingExposure = 1.12;
 renderer.shadowMap.enabled = configGraficos.sombras === 'sim' ? true : configGraficos.sombras === 'nao' ? false : (qualidadeInicial === 'alta' || (qualidadeInicial === 'media' && !ehCelularPrecoce));
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
+// Queda do contexto WebGL (a "tela branca" de erro do navegador em aparelho
+// sem memória): volta ao menu com aviso em vez de congelar mudo.
+renderer.domElement.addEventListener('webglcontextlost', evento => {
+  evento.preventDefault();
+  const aviso = document.getElementById('overlay');
+  if (aviso) {
+    aviso.style.display = 'flex';
+    const paragrafoAviso = aviso.querySelector('p');
+    if (paragrafoAviso) paragrafoAviso.textContent = 'O gráfico travou (falta de memória). Baixe a qualidade acima e recarregue a página.';
+  }
+});
+renderer.domElement.addEventListener('webglcontextrestored', () => location.reload());
 
 // Luz fria de noite e iluminação quente na entrada do mercado
 const luzAmbienteMercado = new THREE.HemisphereLight(0x9eb5d1, 0x211b16, 1.0);
@@ -13415,6 +13427,10 @@ function loop() {
   requestAnimationFrame(loop);
   // Modo de captura da frutaria: quem manda no render é a timeline quadro a quadro.
   if (modoCapturaFrutaria) return;
+  // Menu inicial/pausa: nada de renderizar a cena pesada atrás da tela —
+  // o menu DOM abre leve, o jogador ajusta os gráficos e só então a
+  // introdução (e o WebGL) começa a gastar GPU/memória.
+  if (!jogoIniciado) return;
   const dt = Math.min(clock.getDelta(), sustoGerenteAtivo ? 0.08 : 0.05);
   // Resolução adaptativa no celular: FPS baixo sustentado desce o pixel
   // ratio em degraus (até 0,5); com folga, volta a subir até o teto.
