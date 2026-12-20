@@ -310,14 +310,17 @@ camera.rotation.order = 'YXZ';
 // A câmera também é nó da cena para renderizar os objetos carregados em primeira pessoa.
 scene.add(camera);
 
-const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: new URLSearchParams(location.search).has('capturarFrutaria') });
+const ehCelularPrecoce = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window || navigator.maxTouchPoints > 0 || new URLSearchParams(location.search).has('celular');
+const renderer = new THREE.WebGLRenderer({ antialias: !ehCelularPrecoce, powerPreference: 'high-performance', preserveDrawingBuffer: new URLSearchParams(location.search).has('capturarFrutaria') });
 renderer.setSize(innerWidth, innerHeight);
-// Nitidez maior sem pesar: renderiza até 1,5× e mantém o clima retrô nas overlays.
-renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
+// Nitidez maior sem pesar: renderiza até 1,5× (1,25× no celular) e mantém o clima retrô nas overlays.
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, ehCelularPrecoce ? 1.25 : 1.5));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.12;
-renderer.shadowMap.enabled = true;
+// Celular: sombras desligadas — são o maior custo no GPU fraco (o jogo
+// continua rodando fluido; no PC as sombras seguem ligadas).
+renderer.shadowMap.enabled = !ehCelularPrecoce;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
 
@@ -327,7 +330,7 @@ scene.add(luzAmbienteMercado);
 const luar = new THREE.DirectionalLight(0x8ca9c5, 1.2);
 luar.position.set(-25, 40, 20);
 luar.castShadow = true;
-luar.shadow.mapSize.set(2048, 2048);
+luar.shadow.mapSize.set(ehCelularPrecoce ? 1024 : 2048, ehCelularPrecoce ? 1024 : 2048);
 scene.add(luar);
 const lampada = new THREE.PointLight(0xffaa61, 45, 38, 1.5);
 lampada.position.set(0, 5.5, 15);
